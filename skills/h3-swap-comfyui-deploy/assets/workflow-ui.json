@@ -1,0 +1,1023 @@
+{
+  "id": "h3-swap-comfyui-native-pika-flex-v1.5",
+  "revision": 1,
+  "last_node_id": 160,
+  "last_link_id": 320,
+  "nodes": [
+    {
+      "id": 117,
+      "type": "MarkdownNote",
+      "pos": [
+        -520,
+        -180
+      ],
+      "size": [
+        460,
+        440
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "说明：MiniMax H3 换人/换装（纯原生 ComfyUI + Pika Flex 6 步）",
+      "widgets_values": [
+        "### 来源与节点说明\n- 基于 `Comfy-Org/workflow_templates` 官方 `video_pika_h3_flex_ref2va.json` 与 `akatz-ai/MiniMax-H3-Character-Swap-LoRA` 原生换人工作流整合。\n- **100% ComfyUI 原生节点**（建议 ComfyUI ≥ 0.37.0），无需第三方插件。\n\n### 关键规则\n1. **严禁叠加同类加速 LoRA**：已启用 `Pika H3 Flex (1.0)`，请勿再串联 Turbo 或 DMAD。\n2. **Swap v1.5 权重**：只换脸和发型用 `0.75`，连同衣服一起换用 `0.85`。\n3. **采样契约**：保持 `lcm` + `ManualSigmas (1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0)` + `BasicGuider`。\n4. **素材预处理**：先跑 `scripts/prep_media.py`（24 fps、16 的倍数、124 帧静音、参考图纯灰底 `#808080`）。\n\n> 注意：本模板节点类名与连线均取自官方公开模板，首次在新环境运行请先用 5 秒（124 帧）做实跑验收。"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 127,
+      "type": "UNETLoader",
+      "pos": [
+        0,
+        -160
+      ],
+      "size": [
+        360,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            285
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 145,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        410,
+        -160
+      ],
+      "size": [
+        360,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "Pika H3 Flex (6-step accel, DO NOT stack Turbo/DMAD)",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 285
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            305
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "pika_h3_flex_ref2va_v1_bf16.safetensors",
+        1
+      ]
+    },
+    {
+      "id": 155,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        820,
+        -160
+      ],
+      "size": [
+        360,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "H3 Character Swap v1.5 (0.75 face+hair / 0.85 outfit)",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 305
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            294
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "h3_character_swap_v1.5.safetensors",
+        0.85
+      ]
+    },
+    {
+      "id": 128,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        -20
+      ],
+      "size": [
+        360,
+        106
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            272
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ]
+    },
+    {
+      "id": 119,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        130
+      ],
+      "size": [
+        360,
+        58
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "Video VAE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            273,
+            251
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ]
+    },
+    {
+      "id": 120,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        230
+      ],
+      "size": [
+        360,
+        58
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "Audio VAE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            274,
+            250
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ]
+    },
+    {
+      "id": 149,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        340
+      ],
+      "size": [
+        360,
+        314
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "title": "Reference Portrait (<Picture 1>, #808080 grey bg)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            297
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "ref_grey.png",
+        "image"
+      ]
+    },
+    {
+      "id": 139,
+      "type": "LoadVideo",
+      "pos": [
+        0,
+        700
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "title": "Source Clip (<Video 1>, 24fps 124f muted)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            293
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "src_480x864_24fps_124f_mute.mp4",
+        "image"
+      ]
+    },
+    {
+      "id": 148,
+      "type": "GetVideoComponents",
+      "pos": [
+        410,
+        700
+      ],
+      "size": [
+        260,
+        110
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "title": "Extract Source Frames",
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 293
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            306
+          ]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null
+        },
+        {
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      }
+    },
+    {
+      "id": 138,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        410,
+        220
+      ],
+      "size": [
+        460,
+        380
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "title": "6-Section H3 Prompt",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            279
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "subject_definitions:\n<Subject 1>: 来自 <Picture 1> 的目标人物，齐下巴深棕短卷发、自然淡妆的成年东亚女性，身穿浅蓝牛津布衬衫与卡其色休闲背带裙。不复制 <Picture 1> 的姿势与中性灰背景。\n场景背景：自然柔光室内摄影棚，浅灰白墙面与浅色木地板，固定竖屏中近景机位。背景、光线与机位全部来自 <Video 1>，保持原样。\n\nsummary:\n[video editing + reference generation] 将 <Video 1> 中的主体人物从第一帧到最后一帧完全替换为 <Subject 1>，把原人物的脸部、长直黑发与深色卫衣替换为 <Subject 1> 的精准五官、短卷发与浅蓝衬衫配卡其背带裙，同时严格遵循 <Video 1> 的姿态、轻快转身动作、机位构图与柔光环境。\n\nretention_analysis:\n<Subject 1> (throughout [Shot 1]): 面部五官、脸型、肤色、深棕短卷发以及浅蓝牛津布衬衫与卡其背带裙 fully_preserved from <Picture 1>。\n<Video 1> (throughout [Shot 1]): 镜头角度、竖屏构图、转身与摆手动作节奏、浅灰白墙面与柔和自然光 weak_reference from <Video 1>。Exclude 原人物的脸部五官、长直黑发、深色连帽卫衣与银色项链。\n\ndetailed_description:\n[Shot 1] 从第一帧开始，处于自然柔光室内摄影棚中的主体人物就已经是 <Subject 1>。Instead of 原人物的长直黑发、旧面部特征与深色卫衣，她呈现出 <Subject 1> 清晰的五官、自然肤质、齐下巴深棕短卷发，并身穿来自 <Picture 1> 的浅蓝牛津布衬衫与卡其色休闲背带裙。布料褶皱与发丝随着她的轻快转身与抬手动作自然摆动，浅蓝衬衫与卡其裙面柔和承接摄影棚的冷白漫射光。背景与固定机位全部来自 <Video 1>，保持原样。\n\noverall_soundscape: 安静的室内环境底噪与轻微衣料摩擦声。\n\nnon_diegetic_music: N/A"
+      ]
+    },
+    {
+      "id": 136,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "pos": [
+        930,
+        80
+      ],
+      "size": [
+        400,
+        420
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 272
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 273
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 274
+        },
+        {
+          "name": "ref_images.ref_image_0",
+          "type": "IMAGE",
+          "link": 297
+        },
+        {
+          "name": "ref_videos.ref_video_0",
+          "type": "IMAGE",
+          "link": 306
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 279
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            270
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            271
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ReferenceToVideo"
+      },
+      "widgets_values": [
+        "",
+        480,
+        864,
+        124,
+        "match"
+      ]
+    },
+    {
+      "id": 126,
+      "type": "BasicGuider",
+      "pos": [
+        1390,
+        -140
+      ],
+      "size": [
+        220,
+        46
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 294
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 270
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            254
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      }
+    },
+    {
+      "id": 129,
+      "type": "RandomNoise",
+      "pos": [
+        1390,
+        -40
+      ],
+      "size": [
+        260,
+        82
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            253
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        1489,
+        "fixed"
+      ]
+    },
+    {
+      "id": 123,
+      "type": "KSamplerSelect",
+      "pos": [
+        1390,
+        90
+      ],
+      "size": [
+        260,
+        58
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            255
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "lcm"
+      ]
+    },
+    {
+      "id": 147,
+      "type": "ManualSigmas",
+      "pos": [
+        1390,
+        190
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "Pika H3 Flex 6-Step Sigmas (shift=12)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            296
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0"
+      ]
+    },
+    {
+      "id": 125,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1800,
+        40
+      ],
+      "size": [
+        280,
+        126
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 253
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 254
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 255
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 296
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 271
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            280,
+            281
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      }
+    },
+    {
+      "id": 122,
+      "type": "VAEDecode",
+      "pos": [
+        2140,
+        20
+      ],
+      "size": [
+        210,
+        46
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 280
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 251
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            300
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 121,
+      "type": "VAEDecodeAudio",
+      "pos": [
+        2140,
+        120
+      ],
+      "size": [
+        210,
+        46
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 281
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 250
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            301
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio"
+      }
+    },
+    {
+      "id": 152,
+      "type": "CreateVideo",
+      "pos": [
+        2410,
+        40
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 300
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 301
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            299
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ]
+    },
+    {
+      "id": 92,
+      "type": "SaveVideo",
+      "pos": [
+        2700,
+        40
+      ],
+      "size": [
+        300,
+        130
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 299
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/H3_Swap_v1.5_Flex",
+        "auto",
+        "auto",
+        "auto"
+      ]
+    }
+  ],
+  "links": [
+    [
+      250,
+      120,
+      0,
+      121,
+      1,
+      "VAE"
+    ],
+    [
+      251,
+      119,
+      0,
+      122,
+      1,
+      "VAE"
+    ],
+    [
+      253,
+      129,
+      0,
+      125,
+      0,
+      "NOISE"
+    ],
+    [
+      254,
+      126,
+      0,
+      125,
+      1,
+      "GUIDER"
+    ],
+    [
+      255,
+      123,
+      0,
+      125,
+      2,
+      "SAMPLER"
+    ],
+    [
+      270,
+      136,
+      0,
+      126,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      271,
+      136,
+      1,
+      125,
+      4,
+      "LATENT"
+    ],
+    [
+      272,
+      128,
+      0,
+      136,
+      0,
+      "CLIP"
+    ],
+    [
+      273,
+      119,
+      0,
+      136,
+      1,
+      "VAE"
+    ],
+    [
+      274,
+      120,
+      0,
+      136,
+      2,
+      "VAE"
+    ],
+    [
+      279,
+      138,
+      0,
+      136,
+      5,
+      "STRING"
+    ],
+    [
+      280,
+      125,
+      0,
+      122,
+      0,
+      "LATENT"
+    ],
+    [
+      281,
+      125,
+      0,
+      121,
+      0,
+      "LATENT"
+    ],
+    [
+      285,
+      127,
+      0,
+      145,
+      0,
+      "MODEL"
+    ],
+    [
+      293,
+      139,
+      0,
+      148,
+      0,
+      "VIDEO"
+    ],
+    [
+      294,
+      155,
+      0,
+      126,
+      0,
+      "MODEL"
+    ],
+    [
+      296,
+      147,
+      0,
+      125,
+      3,
+      "SIGMAS"
+    ],
+    [
+      297,
+      149,
+      0,
+      136,
+      3,
+      "IMAGE"
+    ],
+    [
+      299,
+      152,
+      0,
+      92,
+      0,
+      "VIDEO"
+    ],
+    [
+      300,
+      122,
+      0,
+      152,
+      0,
+      "IMAGE"
+    ],
+    [
+      301,
+      121,
+      0,
+      152,
+      1,
+      "AUDIO"
+    ],
+    [
+      305,
+      145,
+      0,
+      155,
+      0,
+      "MODEL"
+    ],
+    [
+      306,
+      148,
+      0,
+      136,
+      4,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "upstream_sources": [
+      "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_pika_h3_flex_ref2va.json",
+      "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/blob/main/examples/H3%20Character%20Swap%20v1%20Ref2VA.json"
+    ],
+    "verified_date": "2026-12-25"
+  },
+  "version": 0.4
+}

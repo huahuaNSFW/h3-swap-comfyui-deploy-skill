@@ -1,0 +1,17 @@
+subject_definitions:
+<Subject 1>: 来自 <Picture 1> 的目标人物，完整保留其面部骨骼与五官特征、肤色质感、发型发色（{{SUBJECT_DESC}}）。不复制 <Picture 1> 的姿势、景别、构图与中性灰纯色背景。
+场景背景：{{SOURCE_SCENE}}。背景、陈设、光线方向与色调、机位与构图全部来自 <Video 1>，保持原样。
+
+summary:
+[video editing + reference generation] 将 <Video 1> 中的主体人物从第一帧到最后一帧完全替换为 <Subject 1> 的脸部、五官与发型，同时完整保留 <Video 1> 中人物原本的服装（{{KEEP_OUTFIT}}）、身形姿态、动作时序（{{SOURCE_MOTION}}）以及全部场景与光线。
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): 面部五官、脸型、肤色、身份特征与发型发色 fully_preserved from <Picture 1>。
+<Video 1> (throughout [Shot 1]): 服装（{{KEEP_OUTFIT}}）、镜头角度、景别构图、人物姿势、动作节奏、场景背景与环境光线 weak_reference from <Video 1>。Exclude {{EXCLUDE_SOURCE}}。
+
+detailed_description:
+[Shot 1] 从第一帧开始，处于 <Video 1> 场景（{{SOURCE_SCENE}}）中的主体人物即为 <Subject 1>。不再是原人物的面部与旧发型（{{EXCLUDE_SOURCE}}），而是呈现 <Subject 1> 的清晰五官、自然肤质与发型（{{SUBJECT_DESC}}），发丝随头部与身体动作自然晃动。人物继续穿着 <Video 1> 原有的服装（{{KEEP_OUTFIT}}），严格跟随 <Video 1> 的姿态与动作（{{SOURCE_MOTION}}）。面部与头发自然承接原视频的环境光线与阴影过渡，镜头机位与构图完全对齐 <Video 1>，背景全部来自 <Video 1>，保持原样。
+
+overall_soundscape: {{SOUNDSCAPE}}
+
+non_diegetic_music: N/A

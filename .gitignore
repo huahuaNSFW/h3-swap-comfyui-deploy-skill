@@ -1,0 +1,18 @@
+# Local runtime & temporary test outputs
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+workspace_state.json
+work/
+output/
+tmp/
+*.mp4
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.safetensors
