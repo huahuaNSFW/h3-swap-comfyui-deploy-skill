@@ -1,0 +1,267 @@
+{
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "152",
+        0
+      ],
+      "filename_prefix": "video/H3_Swap_v1.5_Flex",
+      "format": "auto",
+      "codec": "auto"
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "119": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    },
+    "_meta": {
+      "title": "Load H3 Video VAE"
+    }
+  },
+  "120": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "_meta": {
+      "title": "Load H3 Audio VAE"
+    }
+  },
+  "121": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "vae": [
+        "120",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecodeAudio"
+    }
+  },
+  "122": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "vae": [
+        "119",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode (Video)"
+    }
+  },
+  "123": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "lcm"
+    },
+    "_meta": {
+      "title": "KSamplerSelect (lcm)"
+    }
+  },
+  "125": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "129",
+        0
+      ],
+      "guider": [
+        "126",
+        0
+      ],
+      "sampler": [
+        "123",
+        0
+      ],
+      "sigmas": [
+        "147",
+        0
+      ],
+      "latent_image": [
+        "136",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "126": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "155",
+        0
+      ],
+      "conditioning": [
+        "136",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BasicGuider (CFG=1)"
+    }
+  },
+  "127": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "Load H3 Ref2VA Base Model"
+    }
+  },
+  "128": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load Qwen3-VL Text Encoder"
+    }
+  },
+  "129": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 1489
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "136": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "128",
+        0
+      ],
+      "vae": [
+        "119",
+        0
+      ],
+      "audio_vae": [
+        "120",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "149",
+        0
+      ],
+      "ref_videos.ref_video_0": [
+        "148",
+        0
+      ],
+      "prompt": "subject_definitions:\n<Subject 1>: 来自 <Picture 1> 的目标人物，齐下巴深棕短卷发、自然淡妆的成年东亚女性，身穿浅蓝牛津布衬衫与卡其色休闲背带裙。不复制 <Picture 1> 的姿势与中性灰背景。\n场景背景：自然柔光室内摄影棚，浅灰白墙面与浅色木地板，固定竖屏中近景机位。背景、光线与机位全部来自 <Video 1>，保持原样。\n\nsummary:\n[video editing + reference generation] 将 <Video 1> 中的主体人物从第一帧到最后一帧完全替换为 <Subject 1>，把原人物的脸部、长直黑发与深色卫衣替换为 <Subject 1> 的精准五官、短卷发与浅蓝衬衫配卡其背带裙，同时严格遵循 <Video 1> 的姿态、轻快转身动作、机位构图与柔光环境。\n\nretention_analysis:\n<Subject 1> (throughout [Shot 1]): 面部五官、脸型、肤色、深棕短卷发以及浅蓝牛津布衬衫与卡其背带裙 fully_preserved from <Picture 1>。\n<Video 1> (throughout [Shot 1]): 镜头角度、竖屏构图、转身与摆手动作节奏、浅灰白墙面与柔和自然光 weak_reference from <Video 1>。Exclude 原人物的脸部五官、长直黑发、深色连帽卫衣与银色项链。\n\ndetailed_description:\n[Shot 1] 从第一帧开始，处于自然柔光室内摄影棚中的主体人物就已经是 <Subject 1>。Instead of 原人物的长直黑发、旧面部特征与深色卫衣，她呈现出 <Subject 1> 清晰的五官、自然肤质、齐下巴深棕短卷发，并身穿来自 <Picture 1> 的浅蓝牛津布衬衫与卡其色休闲背带裙。布料褶皱与发丝随着她的轻快转身与抬手动作自然摆动，浅蓝衬衫与卡其裙面柔和承接摄影棚的冷白漫射光。背景与固定机位全部来自 <Video 1>，保持原样。\n\noverall_soundscape: 安静的室内环境底噪与轻微衣料摩擦声。\n\nnon_diegetic_music: N/A",
+      "width": 480,
+      "height": 864,
+      "length": 124,
+      "ref_image_size": "match"
+    },
+    "_meta": {
+      "title": "MiniMax H3 Ref2VA Conditioning"
+    }
+  },
+  "139": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "src_480x864_24fps_124f_mute.mp4"
+    },
+    "_meta": {
+      "title": "Source Video (<Video 1>)"
+    }
+  },
+  "145": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "127",
+        0
+      ],
+      "lora_name": "pika_h3_flex_ref2va_v1_bf16.safetensors",
+      "strength_model": 1
+    },
+    "_meta": {
+      "title": "Load Pika H3 Flex (6-step accel)"
+    }
+  },
+  "147": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0"
+    },
+    "_meta": {
+      "title": "ManualSigmas (Pika H3 Flex 6-step shift=12)"
+    }
+  },
+  "148": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "139",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Extract Source Frames"
+    }
+  },
+  "149": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "ref_grey.png"
+    },
+    "_meta": {
+      "title": "Reference Portrait (<Picture 1>)"
+    }
+  },
+  "152": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "122",
+        0
+      ],
+      "audio": [
+        "121",
+        0
+      ],
+      "fps": 24
+    },
+    "_meta": {
+      "title": "CreateVideo (24fps)"
+    }
+  },
+  "155": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "145",
+        0
+      ],
+      "lora_name": "h3_character_swap_v1.5.safetensors",
+      "strength_model": 0.85
+    },
+    "_meta": {
+      "title": "Load H3 Character Swap v1.5"
+    }
+  }
+}

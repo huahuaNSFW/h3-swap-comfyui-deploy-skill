@@ -1,0 +1,4 @@
+interface:
+  display_name: "H3 换人本地部署"
+  short_description: "自检硬件并部署 ComfyUI 原生 MiniMax H3 换人/换装工作流（Pika H3 Flex + Swap v1.5）"
+  default_prompt: "请先读取 h3-swap-comfyui-deploy 的 SKILL.md，自检我的电脑硬件与 ComfyUI 环境，按显存档位下载校验公开权重，预处理素材并跑通一条 5 秒换人测试后做抽帧对比验收。"

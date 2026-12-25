@@ -1,0 +1,17 @@
+subject_definitions:
+<Subject 1>: 来自 <Picture 1> 的目标人物，完整保留其面部骨骼、五官、肤色、发型发色与目标服装（{{SUBJECT_DESC}}）。不复制 <Picture 1> 的姿势、景别、构图与中性灰纯色背景。
+场景背景：{{SOURCE_SCENE}}。背景、陈设、光线方向与色调、机位与构图全部来自 <Video 1>，保持原样。
+
+summary:
+[video editing + reference generation] 将 <Video 1> 中的主体人物从第一帧到最后一帧完全替换为 <Subject 1>，连同原人物的脸部、旧发型、旧衣服与旧配饰（{{EXCLUDE_SOURCE}}）一并替换为 <Subject 1> 的精准面部、发型与目标服装（{{SUBJECT_DESC}}），同时严格遵循 <Video 1> 的镜头构图、肢体动作（{{SOURCE_MOTION}}）、背景陈设与环境光线。
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): 面部五官、脸型、肤色、身份特征、发型发色与目标服装材质颜色细节 fully_preserved from <Picture 1>。
+<Video 1> (throughout [Shot 1]): 镜头角度、景别构图、肢体姿态、手部交互与运动节奏、场景陈设与环境光线 weak_reference from <Video 1>。Exclude {{EXCLUDE_SOURCE}}。
+
+detailed_description:
+[Shot 1] 从第一帧开始，处于 <Video 1> 场景（{{SOURCE_SCENE}}）中的主体人物就已经是 <Subject 1>。Instead of 原人物的旧造型（{{EXCLUDE_SOURCE}}），她/他呈现出 <Subject 1> 的准确面部特征、肤色、发型与来自 <Picture 1> 的整套目标服装（{{SUBJECT_DESC}}）。新服装的领口、肩带/袖口与布料褶皱随动作自然贴合身体并产生真实形变，{{LIGHTING_MATCH}}。人物全程跟随 <Video 1> 的姿态与动作（{{SOURCE_MOTION}}），镜头与背景全部来自 <Video 1>，保持原样。
+
+overall_soundscape: {{SOUNDSCAPE}}
+
+non_diegetic_music: N/A
