@@ -10,10 +10,11 @@
 
 新手最容易卡住的地方，不是不会调参数，而是分不清失败到底是“环境或模型没装对”，还是“自己的素材、提示词不合适”。保底包把素材和参数全部固定下来：
 
-1. **Phase 1 保底首通**：不找图、不剪视频、不写提示词、不改参数，直接运行 `python3 scripts/run_comfy_swap.py --golden-demo`，出片后和 `expected_compare.jpg` 对照。对照一致，就说明显卡、内存、模型、节点都正常。
+1. **Phase 1 保底首通**：不找图、不剪视频、不写提示词、不改参数，直接运行 `python3 scripts/run_comfy_swap.py --golden-demo`，出片后和 `expected_compare.jpg` 对照。对照一致，就说明显卡、内存、模型、节点都正常。同时记下这次的本机耗时、峰值显存和最小可用内存，作为后续摸顶的 L0 基线。
 2. **Phase 2 换成自己的角色**：首通之后再预处理自己的参考图和视频、写自己的提示词。这时即使效果不理想，也知道环境没坏，只需要调整素材或提示词。
+3. **Phase 3 摸清本机上限并继续拓展**：自有 5 秒成片通过后，用单变量实测锁定日常主力档、画质上限档和本机红线；再按你的目标继续做长视频、高清定稿、固定 IP 矩阵或一键自助脚本。静态的 12 GB / 16 GB / 24 GB 分档只是安全起步点，不是这台电脑的最终最佳性能。
 
-让本机 AI 智能体（Codex / Claude Code / Cursor 等）帮助用户从零部署并运行 **ComfyUI 原生 MiniMax H3 换人 / 换装（Ref2VA）工作流**：自检显卡与内存、核对兼容 ComfyUI 版本、按硬件档位下载并校验公开权重、预处理参考图与源视频、组装 H3 六段式提示词、跑通 5 秒验收测试并生成抽帧对比图。
+让本机 AI 智能体（Codex / Claude Code / Cursor 等）帮助用户从零部署并运行 **ComfyUI 原生 MiniMax H3 换人 / 换装（Ref2VA）工作流**：自检显卡与内存、核对兼容 ComfyUI 版本、按硬件档位下载并校验公开权重、预处理参考图与源视频、组装 H3 六段式提示词、跑通 5 秒验收测试并生成抽帧对比图；跑通之后再按 [`references/tuning-and-expansion.md`](skills/h3-swap-comfyui-deploy/references/tuning-and-expansion.md) 实测本机性能并指导下一步拓展。
 
 100% 开源独立方案：仅使用 **ComfyUI 原生节点** 与 **公开 Hugging Face 权重**，无需任何闭源壳程序、不绑定特定桌面客户端、不包含模型权重或 Python 运行时。安装本 Skill 本身不会改动你的本地环境。
 
@@ -23,7 +24,7 @@
 
 然后直接把下面这段话发给你的本机智能体：
 
-> 请先读取本仓库的 `skills/h3-swap-comfyui-deploy/SKILL.md`，按步骤自检我的电脑硬件和现有 ComfyUI 环境，按显存档位帮我下载并校验公开模型。然后先执行 Phase 1：用 `scripts/run_comfy_swap.py --golden-demo` 跑内置 `assets/golden-demo/` 保底包，出片后与 `expected_compare.jpg` 对照验收；首通成功后，再进入 Phase 2 预处理我自己的素材并跑 5 秒换人测试。不要覆盖我已有的环境。
+> 请先读取本仓库的 `skills/h3-swap-comfyui-deploy/SKILL.md`，按步骤自检我的电脑硬件和现有 ComfyUI 环境，按显存档位帮我下载并校验公开模型。然后先执行 Phase 1：用 `scripts/run_comfy_swap.py --golden-demo` 跑内置 `assets/golden-demo/` 保底包，出片后与 `expected_compare.jpg` 对照验收，并记下本机耗时、峰值显存和最小可用内存；首通成功后，再进入 Phase 2 预处理我自己的素材并跑 5 秒换人测试。我的第一条自有视频通过后，再按 `references/tuning-and-expansion.md` 可选地摸清本机日常档和画质上限，并问我下一步要做长视频、精调、固定 IP 还是一键自助脚本。不要覆盖我已有的环境。
 
 没有 Skill 功能的智能体也可以直接读取 [`SKILL.md`](skills/h3-swap-comfyui-deploy/SKILL.md) 并调用 `scripts/` 下的独立 Python 脚本。需要本机终端、文件读写和联网能力；涉及下载、安装与服务启动时须遵守用户授权。
 
@@ -37,7 +38,7 @@ MiniMax H3 Ref2VA 属于大参数音视频模型（主模型 + 32B 多模态文�
 | **均衡档（16 GB，默认推荐）** | 16 GB VRAM | ≥ 32–48 GB RAM | `ref2va_pruned_int8_convrot` + `qwen3vl_nvfp4_awq` + `video_vae_int8` + `audio_vae_fp32` + `Pika H3 Flex` + `Swap v1.5` | ~42.2 GB | `480×864`，5 秒 → 10 秒（243 帧） |
 | **高配档（24 GB+）** | 24 GB+ VRAM | ≥ 48–64 GB RAM | `ref2va_pruned_int8_convrot`（或 `bf16`）+ `qwen3vl_int8_convrot`（或 `nvfp4_awq`）+ `video_vae_fp16` + `audio_vae_fp32` + `Pika H3 Flex` + `Swap v1.5` | ~44.6–56.0 GB | `480×864` / `768×1344`，5–10 秒 |
 
-> 注意：下载体积不等于显存占用；ComfyUI 运行时会自动按阶段卸载文本编码器与主模型，因此系统可用内存（RAM）与磁盘剩余空间（建议至少预留 **60–80 GB**）同样关键。
+> 注意：下载体积不等于显存占用；ComfyUI 运行时会自动按阶段卸载文本编码器与主模型，因此系统可用内存（RAM）与磁盘剩余空间（建议至少预留 **60–80 GB**）同样关键。上表是安全起步点；同一档显存里，内存容量和后台占用仍会改变本机上限，首通之后应按 [`references/tuning-and-expansion.md`](skills/h3-swap-comfyui-deploy/references/tuning-and-expansion.md) 实测，再决定是否升级。
 
 ## 验证透明度说明
 
@@ -55,7 +56,7 @@ MiniMax H3 Ref2VA 属于大参数音视频模型（主模型 + 32B 多模态文�
 
 ## 目录结构
 
-- `skills/h3-swap-comfyui-deploy/SKILL.md`：智能体分步执行手册（自检 → 装环境 → 下模型 → Phase 1 保底首通 → Phase 2 预处理与提示词 → 5 秒验收 → 抽帧对比 → 10 秒扩展 → 交接）。
+- `skills/h3-swap-comfyui-deploy/SKILL.md`：智能体分步执行手册（自检 → 装环境 → 下模型 → Phase 1 保底首通 → Phase 2 预处理与提示词 → 5 秒验收 → 抽帧对比 → Phase 3 本机性能摸顶与拓展 → 交接）。
 - `skills/h3-swap-comfyui-deploy/agents/openai.yaml`：智能体平台元数据。
 - `skills/h3-swap-comfyui-deploy/assets/models.json`：全套模型清单（URL、目录、字节数、SHA-256、档位）。
 - `skills/h3-swap-comfyui-deploy/assets/workflow-ui.json`：基于 Comfy-Org 原生 `Pika H3 Flex Ref2VA` 与 `akatz-ai` 原生换人结构组装的界面工作流。
@@ -63,7 +64,7 @@ MiniMax H3 Ref2VA 属于大参数音视频模型（主模型 + 32B 多模态文�
 - `skills/h3-swap-comfyui-deploy/assets/golden-demo/`：新手保底包（`demo_source_5s.mp4`、`demo_ref.jpg`、`demo_prompt.txt`、`demo_config.json`、`expected_compare.jpg`），配合 `run_comfy_swap.py --golden-demo` 一键首跑。
 - `skills/h3-swap-comfyui-deploy/assets/prompt-templates/`：三种场景的六段式提示词模板（保衣换人、整套换装、双人指定替换）。
 - `skills/h3-swap-comfyui-deploy/scripts/`：6 个零第三方重依赖的跨平台 Python 脚本（`probe_env.py`、`verify_models.py`、`prep_media.py`、`make_compare_strip.py`、`prompt_builder.py`、`run_comfy_swap.py`）。
-- `skills/h3-swap-comfyui-deploy/references/`：模型矩阵、提示词手册、验证状态、排错清单与智能体断点交接协议。
+- `skills/h3-swap-comfyui-deploy/references/`：模型矩阵、提示词手册、验证状态、排错清单、智能体断点交接协议，以及 [`tuning-and-expansion.md`](skills/h3-swap-comfyui-deploy/references/tuning-and-expansion.md)（本机性能摸顶与进阶拓展指南）。
 
 ## 合规与许可
 
