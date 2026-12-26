@@ -1,0 +1,63 @@
+{
+  "name": "golden-demo",
+  "purpose": "新手保底首通：零素材、零提示词、零调参，先用仓库自带素材跑通第一条 5 秒整套换装。",
+  "mode": "full_outfit",
+  "assets": {
+    "reference_image": "demo_ref.jpg",
+    "source_video": "demo_source_5s.mp4",
+    "prompt_file": "demo_prompt.txt",
+    "expected_compare": "expected_compare.jpg"
+  },
+  "locked_parameters": {
+    "width": 480,
+    "height": 864,
+    "frames": 124,
+    "fps": 24,
+    "duration_seconds": 5.166667,
+    "audio": "none",
+    "sampler": "lcm",
+    "steps": 6,
+    "cfg": 1,
+    "shift": "12/3",
+    "knots": "1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0",
+    "spark": "on",
+    "crf": 18,
+    "seed": 1489,
+    "loras": [
+      {
+        "name": "pika_h3_flex_ref2va",
+        "strength": 1,
+        "mode": "fold"
+      },
+      {
+        "name": "h3_character_swap_v1.5",
+        "strength": 0.85,
+        "mode": "fold"
+      }
+    ],
+    "swap_strength": 0.85,
+    "accel_strength": 1
+  },
+  "benchmark": {
+    "hardware": "NVIDIA RTX 3060 12GB, 32GB RAM, Windows",
+    "runtime": "玉作 (tela engine 0.5.26) local API, MiniMax H3 hybrid FL2VA/Ref2VA int8 checkpoint",
+    "model_stack": "MiniMax H3 Ref2VA + Pika H3 Flex 1.0 + H3 Character Swap v1.5 0.85",
+    "status": "completed",
+    "render_seconds": 338.948,
+    "render_human": "约 5 分 39 秒",
+    "breakdown_seconds": {
+      "encode": 86.625,
+      "dit_sampling": 175.451,
+      "decode": 9.195,
+      "io": 0.65
+    },
+    "output": "480x864, 24 fps, 124 frames, 5.17 s, H.264, no audio",
+    "ram_free_before_mb": 20758,
+    "ram_free_min_during_mb": 5277,
+    "ram_free_after_mb": 7917,
+    "vram_used_peak_mib": 11533,
+    "measured_at": "2026-12-26 11:06-11:11 (UTC+8)",
+    "comfyui_native_graph_verified": false,
+    "note": "expected_compare.jpg 的成片由上述本地玉作引擎按同一组参数渲染；本仓库的 ComfyUI 原生 workflow-api.json 尚未在全新 ComfyUI 实例中端到端实跑。"
+  }
+}

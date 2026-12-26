@@ -2,6 +2,9 @@
 """Upload media, patch workflow-api.json, submit to ComfyUI /prompt, poll /history, and download output MP4.
 
 Stdlib-only. Supports --dry-run to validate workflow patching without contacting ComfyUI.
+
+Use --golden-demo to run the built-in beginner pack in assets/golden-demo/ with zero manual
+asset or prompt flags (locked settings come from assets/golden-demo/demo_config.json).
 """
 
 from __future__ import annotations
@@ -184,9 +187,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run MiniMax H3 Character Swap via ComfyUI API.")
     parser.add_argument("--server", default="http://127.0.0.1:8188", help="ComfyUI server URL.")
     parser.add_argument("--workflow", default=str(default_wf), help="Path to workflow-api.json.")
-    parser.add_argument("--ref", required=True, help="Local reference portrait PNG path.")
-    parser.add_argument("--video", required=True, help="Local prepared source video MP4 path.")
-    parser.add_argument("--prompt-file", required=True, help="Path to 6-section prompt text file.")
+    parser.add_argument("--ref", default=None, help="Local reference portrait PNG/JPG path (required unless --golden-demo).")
+    parser.add_argument("--video", default=None, help="Local prepared source video MP4 path (required unless --golden-demo).")
+    parser.add_argument("--prompt-file", default=None, help="Path to 6-section prompt text file (required unless --golden-demo).")
+    parser.add_argument(
+        "--golden-demo",
+        action="store_true",
+        help="Run the built-in beginner pack assets/golden-demo/ (ref, 5s video, prompt, locked settings).",
+    )
+    parser.add_argument(
+        "--golden-demo-dir",
+        default=str(Path(__file__).resolve().parent.parent / "assets" / "golden-demo"),
+        help="Directory of the built-in golden demo pack.",
+    )
     parser.add_argument("--width", type=int, default=480, help="Output width (multiple of 16).")
     parser.add_argument("--height", type=int, default=864, help="Output height (multiple of 16).")
     parser.add_argument("--frames", type=int, default=124, help="Frame count (124=5s, 243=10s).")
@@ -205,6 +218,52 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Patch workflow and validate without contacting ComfyUI.")
     parser.add_argument("--dump-patched", default=None, help="Optional path to write patched API JSON.")
     args = parser.parse_args()
+
+    if args.golden_demo:
+        golden_dir = Path(args.golden_demo_dir).expanduser().resolve()
+        cfg_path = golden_dir / "demo_config.json"
+        if not cfg_path.is_file():
+            print(f"错误：找不到新手保底包配置 {cfg_path}", file=sys.stderr)
+            return 2
+        golden = json.loads(cfg_path.read_text(encoding="utf-8"))
+        g_assets = golden.get("assets", {})
+        g_params = golden.get("locked_parameters", {})
+        args.ref = str(golden_dir / g_assets.get("reference_image", "demo_ref.jpg"))
+        args.video = str(golden_dir / g_assets.get("source_video", "demo_source_5s.mp4"))
+        args.prompt_file = str(golden_dir / g_assets.get("prompt_file", "demo_prompt.txt"))
+        args.width = int(g_params.get("width", 480))
+        args.height = int(g_params.get("height", 864))
+        args.frames = int(g_params.get("frames", 124))
+        args.seed = int(g_params.get("seed", 1489))
+        args.swap_strength = float(g_params.get("swap_strength", 0.85))
+        args.accel_strength = float(g_params.get("accel_strength", 1.0))
+        if args.out == "./out_h3_swap.mp4":
+            args.out = "./golden_demo_out.mp4"
+        bench = golden.get("benchmark", {})
+        print(
+            "[GOLDEN-DEMO] 新手保底首通：使用仓库自带参考图、5 秒源视频、固定提示词与锁定参数，"
+            "无需准备任何自己的素材。"
+        )
+        print(
+            f"[GOLDEN-DEMO] ref={args.ref} | video={args.video} | prompt={args.prompt_file} | "
+            f"{args.width}x{args.height}x{args.frames}f | seed={args.seed} | "
+            f"swap={args.swap_strength} | accel={args.accel_strength}"
+        )
+        if bench:
+            print(
+                f"[GOLDEN-DEMO] 参考基准：{bench.get('hardware', '')} 实测 {bench.get('render_seconds', '?')} 秒"
+                f"（{bench.get('render_human', '')}），{bench.get('runtime', '')}。"
+            )
+        print(
+            "[GOLDEN-DEMO] 出片后请与 "
+            + str(golden_dir / g_assets.get("expected_compare", "expected_compare.jpg"))
+            + " 对照：脸、齐刘海长黑直发、酒红色高领毛衣与黑色百褶裙应整体换成参考图人物，"
+            "背景与舞蹈动作保持原视频。"
+        )
+    else:
+        missing_args = [n for n, v in (("--ref", args.ref), ("--video", args.video), ("--prompt-file", args.prompt_file)) if not v]
+        if missing_args:
+            parser.error("缺少参数：" + ", ".join(missing_args) + "（或使用 --golden-demo 跑内置新手保底包）")
 
     wf_raw = json.loads(Path(args.workflow).expanduser().read_text(encoding="utf-8"))
     prompt_text = Path(args.prompt_file).expanduser().read_text(encoding="utf-8").strip()
@@ -256,6 +315,11 @@ def main() -> int:
     entry = queue_and_wait(args.server, patched, args.poll_interval, args.timeout)
     saved = download_first_video(args.server, entry, Path(args.out).expanduser().resolve())
     print(f"渲染完成，已下载成片：{saved}")
+    if args.golden_demo:
+        print(
+            "[GOLDEN-DEMO] 请用 scripts/make_compare_strip.py 生成抽帧对比图，并与 assets/golden-demo/expected_compare.jpg 对照验收；"
+            "对照一致即说明环境、模型与节点正常，然后再换成你自己的素材。"
+        )
     return 0
 
 

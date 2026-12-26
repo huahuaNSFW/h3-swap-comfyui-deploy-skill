@@ -1,5 +1,18 @@
 # H3 Character Swap ComfyUI Deploy Skill
 
+**新手先别折腾自己的素材和提示词。** 仓库自带一套实测跑通的 `golden-demo` 新手保底包（参考图 + 5 秒源视频 + 固定提示词 + 锁定参数），先照着用它跑通第一条换人换装，拿到第一次成功，再换成你自己的角色。
+
+![golden-demo 实测对比：左为参考图，右侧上排为原视频、下排为换装成片（1.0s / 2.5s / 4.2s）](skills/h3-swap-comfyui-deploy/assets/golden-demo/expected_compare.jpg)
+
+上图为内置 `golden-demo` 的实测结果：左边是参考图（齐刘海长黑直发、酒红色高领毛衣、黑色百褶裙），右边上排是原视频（短卷发、白色短袖露脐上衣、浅蓝牛仔裤），下排是整套换装后的成片。背景、固定机位和舞蹈动作保持原样。
+
+## 为什么先跑保底包
+
+新手最容易卡住的地方，不是不会调参数，而是分不清失败到底是“环境或模型没装对”，还是“自己的素材、提示词不合适”。保底包把素材和参数全部固定下来：
+
+1. **Phase 1 保底首通**：不找图、不剪视频、不写提示词、不改参数，直接运行 `python3 scripts/run_comfy_swap.py --golden-demo`，出片后和 `expected_compare.jpg` 对照。对照一致，就说明显卡、内存、模型、节点都正常。
+2. **Phase 2 换成自己的角色**：首通之后再预处理自己的参考图和视频、写自己的提示词。这时即使效果不理想，也知道环境没坏，只需要调整素材或提示词。
+
 让本机 AI 智能体（Codex / Claude Code / Cursor 等）帮助用户从零部署并运行 **ComfyUI 原生 MiniMax H3 换人 / 换装（Ref2VA）工作流**：自检显卡与内存、核对兼容 ComfyUI 版本、按硬件档位下载并校验公开权重、预处理参考图与源视频、组装 H3 六段式提示词、跑通 5 秒验收测试并生成抽帧对比图。
 
 100% 开源独立方案：仅使用 **ComfyUI 原生节点** 与 **公开 Hugging Face 权重**，无需任何闭源壳程序、不绑定特定桌面客户端、不包含模型权重或 Python 运行时。安装本 Skill 本身不会改动你的本地环境。
@@ -10,7 +23,7 @@
 
 然后直接把下面这段话发给你的本机智能体：
 
-> 请先读取本仓库的 `skills/h3-swap-comfyui-deploy/SKILL.md`，按步骤自检我的电脑硬件和现有 ComfyUI 环境，按显存档位帮我下载并校验公开模型，预处理素材后先跑通一条 5 秒换人测试并做抽帧对比验收；不要覆盖我已有的环境。
+> 请先读取本仓库的 `skills/h3-swap-comfyui-deploy/SKILL.md`，按步骤自检我的电脑硬件和现有 ComfyUI 环境，按显存档位帮我下载并校验公开模型。然后先执行 Phase 1：用 `scripts/run_comfy_swap.py --golden-demo` 跑内置 `assets/golden-demo/` 保底包，出片后与 `expected_compare.jpg` 对照验收；首通成功后，再进入 Phase 2 预处理我自己的素材并跑 5 秒换人测试。不要覆盖我已有的环境。
 
 没有 Skill 功能的智能体也可以直接读取 [`SKILL.md`](skills/h3-swap-comfyui-deploy/SKILL.md) 并调用 `scripts/` 下的独立 Python 脚本。需要本机终端、文件读写和联网能力；涉及下载、安装与服务启动时须遵守用户授权。
 
@@ -28,7 +41,7 @@ MiniMax H3 Ref2VA 属于大参数音视频模型（主模型 + 32B 多模态文�
 
 ## 验证透明度说明
 
-本仓库严格区分「已在本地实测验证过的经验」与「基于公开上游文档/模板组装、尚待在新 ComfyUI 实例实跑验证的部分」，详见 [`references/verification-status.md`](skills/h3-swap-comfyui-deploy/references/verification-status.md)：
+本仓库严格区分「已在本地实测验证过的经验」与「基于公开上游文档/模板组装、尚待在新 ComfyUI 实例实跑验证的部分」。`expected_compare.jpg` 证明这组素材、提示词和参数能在 RTX 3060 12GB 上出片；但独立的全新 ComfyUI 实例通过本仓库原生工作流端到端出片，仍待首次实跑验收，详见 [`references/verification-status.md`](skills/h3-swap-comfyui-deploy/references/verification-status.md)：
 
 | 模块 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -37,15 +50,17 @@ MiniMax H3 Ref2VA 属于大参数音视频模型（主模型 + 32B 多模态文�
 | 补丁组合与权重（`Flex 1.0` + `Swap v1.5 0.75/0.85`，严禁叠加同类加速补丁） | **已实测验证** | 已验证保衣换人（0.75）与整套换装（0.85）效果 |
 | 六段式提示词填空结构（含 `Exclude` 与 `Instead of` 换装边界） | **已实测验证** | 对齐 `FX-FeiHou` 中文正文规范与 `Alissonerdx` 细节要求 |
 | 独立 Python 工具脚本（探测/校验/预处理/对比图/提示词/API 提交） | **已语法与冒烟验证** | 已在本机通过 `py_compile` 与合成素材冒烟测试 |
+| 内置 `golden-demo` 保底包与 `expected_compare.jpg` | **已在本地实测出片** | 2026-12-26 在本地 RTX 3060 12GB 上，用 MiniMax H3 Ref2VA + Pika H3 Flex 1.0 + Swap v1.5 0.85 渲染，耗时 338.9 秒（约 5 分 39 秒）；运行环境为本地玉作（tela engine 0.5.26），不是本仓库的 ComfyUI 原生工作流 |
 | ComfyUI 原生 `workflow-ui.json` / `workflow-api.json` 端到端出片 | **待接手 AI 实跑验收** | 节点类名与输入键 100% 取自 Comfy-Org 与 `akatz-ai` 官方公开工作流，尚未在全新 ComfyUI 环境中实际渲染成片 |
 
 ## 目录结构
 
-- `skills/h3-swap-comfyui-deploy/SKILL.md`：智能体分步执行手册（自检 → 装环境 → 下模型 → 预处理 → 提示词 → 5 秒验收 → 抽帧对比 → 10 秒扩展 → 交接）。
+- `skills/h3-swap-comfyui-deploy/SKILL.md`：智能体分步执行手册（自检 → 装环境 → 下模型 → Phase 1 保底首通 → Phase 2 预处理与提示词 → 5 秒验收 → 抽帧对比 → 10 秒扩展 → 交接）。
 - `skills/h3-swap-comfyui-deploy/agents/openai.yaml`：智能体平台元数据。
 - `skills/h3-swap-comfyui-deploy/assets/models.json`：全套模型清单（URL、目录、字节数、SHA-256、档位）。
 - `skills/h3-swap-comfyui-deploy/assets/workflow-ui.json`：基于 Comfy-Org 原生 `Pika H3 Flex Ref2VA` 与 `akatz-ai` 原生换人结构组装的界面工作流。
 - `skills/h3-swap-comfyui-deploy/assets/workflow-api.json`：供脚本与智能体直接调用 `/prompt` 的原生 API 工作流。
+- `skills/h3-swap-comfyui-deploy/assets/golden-demo/`：新手保底包（`demo_source_5s.mp4`、`demo_ref.jpg`、`demo_prompt.txt`、`demo_config.json`、`expected_compare.jpg`），配合 `run_comfy_swap.py --golden-demo` 一键首跑。
 - `skills/h3-swap-comfyui-deploy/assets/prompt-templates/`：三种场景的六段式提示词模板（保衣换人、整套换装、双人指定替换）。
 - `skills/h3-swap-comfyui-deploy/scripts/`：6 个零第三方重依赖的跨平台 Python 脚本（`probe_env.py`、`verify_models.py`、`prep_media.py`、`make_compare_strip.py`、`prompt_builder.py`、`run_comfy_swap.py`）。
 - `skills/h3-swap-comfyui-deploy/references/`：模型矩阵、提示词手册、验证状态、排错清单与智能体断点交接协议。

@@ -1,6 +1,6 @@
 ---
 name: h3-swap-comfyui-deploy
-description: 在本机部署、验证、运行或交接 ComfyUI 原生 MiniMax H3 Ref2VA 人物替换与换装工作流（Pika H3 Flex 6 步加速 + H3 Character Swap v1.5）；覆盖硬件自检、模型下载与 SHA-256 校验、素材预处理、六段式提示词生成、5 秒冒烟验收与抽帧对比。仅使用开源 ComfyUI 原生节点与公开权重。
+description: 在本机部署、验证、运行或交接 ComfyUI 原生 MiniMax H3 Ref2VA 人物替换与换装工作流（Pika H3 Flex 6 步加速 + H3 Character Swap v1.5）；覆盖硬件自检、模型下载与 SHA-256 校验、内置 golden-demo 新手保底首通、素材预处理、六段式提示词生成、5 秒冒烟验收与抽帧对比。仅使用开源 ComfyUI 原生节点与公开权重。
 ---
 
 # MiniMax H3 换人 / 换装（ComfyUI 原生）本地部署与运行手册
@@ -66,9 +66,65 @@ python3 scripts/verify_models.py --comfy-dir /path/to/ComfyUI --tier 16gb --prin
 
 ---
 
+## 两段式新手上手：先保底首通，再换自己的素材
+
+对新手来说，最重要的是**先 100% 成功一次**。新手失败时最难判断的是“环境/模型装错了”，还是“自己的素材或提示词没写好”。因此本 Skill 把首次出片拆成两个阶段，**第一阶段没通过之前，不要碰用户自己的视频、参考图或提示词**。
+
+### Phase 1：保底首通（强制先跑 `assets/golden-demo/`）
+
+仓库自带一套已经实测跑通的新手保底包 `assets/golden-demo/`：
+
+| 文件 | 内容 |
+| :--- | :--- |
+| `demo_source_5s.mp4` | 已预处理好的 5 秒源视频：`480×864`、24 fps、124 帧、静音、固定机位、无切镜；短卷发、白色短袖露脐上衣、浅蓝牛仔裤的女生在明亮客厅跳舞 |
+| `demo_ref.jpg` | 中性灰底正面参考图：齐刘海乌黑长直发、酒红色长袖罗纹高领毛衣、黑色高腰百褶裙配细黑腰带 |
+| `demo_prompt.txt` | 固定的六段式整套换装提示词，一个字都不用改 |
+| `demo_config.json` | 锁定的起步参数，以及 RTX 3060 12GB 的实测耗时 |
+| `expected_compare.jpg` | 实测成片的标准对比图，用来对照自己跑出来的结果 |
+
+执行方式（在 Skill 目录下）：
+
+```bash
+# 1) 先 dry-run，确认内置素材与锁定参数能正确写入工作流
+python3 scripts/run_comfy_swap.py --golden-demo --dry-run
+
+# 2) 真实提交到本机 ComfyUI（默认 http://127.0.0.1:8188）
+python3 scripts/run_comfy_swap.py --golden-demo --server http://127.0.0.1:8188 --out ./work/golden_demo_out.mp4
+
+# 3) 生成抽帧对比图
+python3 scripts/make_compare_strip.py \
+  --source assets/golden-demo/demo_source_5s.mp4 \
+  --ref assets/golden-demo/demo_ref.jpg \
+  --output ./work/golden_demo_out.mp4 \
+  --times 1.0,2.5,4.2 \
+  --out ./work/golden_demo_compare.jpg
+```
+
+`--golden-demo` 会自动使用保底包里的参考图、源视频和提示词，并套用 `demo_config.json` 的锁定参数（`480×864`、124 帧、seed `1489`、Swap v1.5 `0.85`、Pika H3 Flex `1.0`），不需要、也不应该再手动传 `--ref` / `--video` / `--prompt-file`。
+
+**Phase 1 验收：**
+- [ ] `./work/golden_demo_out.mp4` 真实存在，`ffprobe` 显示 `480×864`、24 fps、124 帧、约 5.17 秒。
+- [ ] 把 `./work/golden_demo_compare.jpg` 与 `assets/golden-demo/expected_compare.jpg` 并排对照：三个时间点（1.0s / 2.5s / 4.2s）里的人物都已换成参考图的脸、齐刘海长黑直发、酒红色高领毛衣和黑色百褶裙；原视频的短卷发、白色短袖露脐上衣和浅蓝牛仔裤不再出现；客厅背景、固定机位和舞蹈动作保持不变。
+
+参考基准：`expected_compare.jpg` 的成片在本地 RTX 3060 12GB 上用时 **338.9 秒（约 5 分 39 秒）**。不同显卡会有差异，耗时更长不等于失败。
+
+- **通过**：说明显卡、内存、模型、节点和工作流都正常。把对比图给用户看，确认“第一次已经成功”，再进入 Phase 2。
+- **不通过**：问题出在环境、模型或节点，而不是用户素材。一次只改一个变量，按 `references/troubleshooting.md` 排查（模型文件与 SHA-256、ComfyUI 版本与原生节点、LoRA 是否叠加、显存/内存不足），修好后重跑 `--golden-demo`。**不要**在这时改用用户自己的素材去试。
+
+### Phase 2：替换成用户自己的素材
+
+只有 Phase 1 通过后，才处理用户自己的素材：
+1. 按第四步用 `prep_media.py` 预处理用户的源视频与参考图；
+2. 按第五步用 `prompt_builder.py` 生成用户自己的六段式提示词；
+3. 按第六步提交 5 秒测试并抽帧验收，参数沿用 Phase 1 已验证的锁定参数（整套换装 `swap_strength 0.85`，只换脸和发型保留原衣服用 `0.75`）。
+
+这时如果效果不理想，用户已经知道环境没问题，只需要调整自己的参考图、视频片段或提示词。
+
+---
+
 ## 第四步：素材预处理（成败分水岭）
 
-**不要直接把未经处理的原视频或带复杂背景的参考图丢进 H3。** 用内置脚本统一预处理：
+**本步骤属于 Phase 2，只在 Phase 1 保底首通通过后执行。** **不要直接把未经处理的原视频或带复杂背景的参考图丢进 H3。** 用内置脚本统一预处理：
 
 ```bash
 python3 scripts/prep_media.py \
@@ -127,6 +183,8 @@ python3 scripts/prompt_builder.py \
 ---
 
 ## 第六步：跑通 5 秒冒烟验收与抽帧对比
+
+本节命令用于 **Phase 2** 的用户自有素材。首次部署时，请先按上文 Phase 1 用 `--golden-demo` 完成保底首通。
 
 ### 1. API 自动化提交（智能体首选）
 

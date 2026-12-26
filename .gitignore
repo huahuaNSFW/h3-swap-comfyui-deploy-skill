@@ -16,3 +16,8 @@ tmp/
 *.jpeg
 *.webp
 *.safetensors
+
+# Keep the built-in beginner golden-demo pack (media is ignored elsewhere)
+!skills/h3-swap-comfyui-deploy/assets/golden-demo/
+!skills/h3-swap-comfyui-deploy/assets/golden-demo/*.mp4
+!skills/h3-swap-comfyui-deploy/assets/golden-demo/*.jpg
